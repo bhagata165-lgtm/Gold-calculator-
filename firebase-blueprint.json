@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "Settings": {
+      "title": "Settings",
+      "description": "Daily rates and charges configuration",
+      "type": "object",
+      "properties": {
+        "gold22k": { "type": "number" },
+        "gold20k": { "type": "number" },
+        "gold18k": { "type": "number" },
+        "silver": { "type": "number" },
+        "making22k": { "type": "number", "description": "Percentage" },
+        "making20k": { "type": "number", "description": "Percentage" },
+        "making18k": { "type": "number", "description": "Percentage" },
+        "makingSilver": { "type": "number", "description": "Percentage" },
+        "gst": { "type": "number", "description": "Percentage" },
+        "businessName": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "businessPhone": { "type": "string" },
+        "businessGstin": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "A jewellery sale record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "product": { "type": "string" },
+        "metalType": { "type": "string", "enum": ["Gold", "Silver"] },
+        "goldType": { "type": "string", "enum": ["New", "Old"] },
+        "weight": { "type": "number", "description": "Weight in grams" },
+        "amount": { "type": "number", "description": "Sale Price" },
+        "costPrice": { "type": "number", "description": "Cost Price" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "UPI", "Credit"] },
+        "customerName": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "product", "metalType", "goldType", "weight", "amount", "userId", "paymentMethod"]
+    }
+  },
+  "firestore": {
+    "/settings/{userId}": {
+      "schema": "Settings",
+      "description": "User-specific daily settings"
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Collection of sales records"
+    }
+  }
+}

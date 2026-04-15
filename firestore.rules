@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['date', 'product', 'amount', 'userId', 'createdAt', 'paymentMethod', 'metalType', 'goldType', 'weight']) &&
+             data.date is string &&
+             data.product is string && data.product.size() > 0 && data.product.size() < 100 &&
+             data.metalType in ['Gold', 'Silver'] &&
+             data.goldType in ['New', 'Old'] &&
+             data.weight is number && data.weight >= 0 &&
+             data.amount is number && data.amount >= 0 &&
+             (!('costPrice' in data) || data.costPrice is number) &&
+             data.paymentMethod in ['Cash', 'UPI', 'Credit'] &&
+             (!('customerName' in data) || (data.customerName is string && data.customerName.size() < 100)) &&
+             data.userId == request.auth.uid &&
+             data.createdAt is string;
+    }
+
+    match /sales/{saleId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidSale(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && isOwner(resource.data.userId) && isValidSale(request.resource.data) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    match /settings/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}
